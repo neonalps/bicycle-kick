@@ -24,6 +24,8 @@ import { StoreGameAbsencesHandler } from "./store-absences/handler";
 import { StoreGameAbsencesRouteProvider } from "./store-absences/route-provider";
 import { GetGamesPaginatedRouteHandler } from "./get-all-paginated/handler";
 import { GetGamesPaginatedRouteProvider } from "./get-all-paginated/route-provider";
+import { GetGameRecordRouteHandler } from "./record/handler";
+import { GetGameRecordRouteProvider } from "./record/route-provider";
 
 export function getGameRouteProviders(services: ApplicationServices): RouteProvider<any, any>[] {
 
@@ -39,6 +41,7 @@ export function getGameRouteProviders(services: ApplicationServices): RouteProvi
     const findPotentialAbsencesHandler = new FindPotentialGameAbsencesHandler(services.apiHelperService, services.gameAbsenceService);
     const storeGameAbsencesHandler = new StoreGameAbsencesHandler(services.gameService, services.gameAbsenceService);
     const loadExternalMatchdayDetailsHandler = new GetMatchdayDetailsRouteHandler(services.apiHelperService, services.matchdayDetailsService);
+    const gameRecordHandler = new GetGameRecordRouteHandler();
 
     return [
         new GetGamesPaginatedRouteProvider(getGamesHandler),
@@ -53,5 +56,6 @@ export function getGameRouteProviders(services: ApplicationServices): RouteProvi
         new FindPotentialGameAbsencesRouteProvider(findPotentialAbsencesHandler),
         new StoreGameAbsencesRouteProvider(storeGameAbsencesHandler),
         new GetMatchdayDetailsRouteProvider(loadExternalMatchdayDetailsHandler),
+        new GetGameRecordRouteProvider(gameRecordHandler),
     ];
 }

@@ -9,6 +9,7 @@ export interface GetGamesPlayedRequestDto extends PaginationQueryParams {
     competitionId?: string;
     opponentId?: string;
     seasonId?: string;
+    managerPeriodId?: string;
     minutesPlayed?: string;
     goalsScored?: string;
     assists?: string;

@@ -53,6 +53,10 @@ export class GetPersonGamesPlayedRouteHandler implements RouteHandler<GetGamesPl
                 params.onlyManager = dto.onlyManager;
             }
 
+            if (isDefined(dto.managerPeriodId)) {
+                params.managerPeriodId = dto.managerPeriodId;
+            }
+
             if (isDefined(dto.tendency)) {
                 params.tendency = dto.tendency;
             }
@@ -156,6 +160,10 @@ export class GetPersonGamesPlayedRouteHandler implements RouteHandler<GetGamesPl
 
         if (isDefined(oldParams.onlyManager)) {
             newParams.onlyManager = oldParams.onlyManager;
+        }
+
+        if (isDefined(oldParams.managerPeriodId)) {
+            newParams.managerPeriodId = oldParams.managerPeriodId;
         }
 
         if (isDefined(oldParams.tendency)) {

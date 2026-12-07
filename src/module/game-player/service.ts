@@ -9,6 +9,7 @@ export interface GetPlayerGamesPlayedPaginationParams extends PaginationParams<D
     competitionId?: string;
     opponentId?: string;
     seasonId?: string;
+    managerPeriodId?: string;
     minutesPlayed?: string;
     goalsScored?: string;
     assists?: string;

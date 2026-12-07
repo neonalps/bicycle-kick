@@ -48,7 +48,6 @@ export class GamePlayerMapper {
         const forMain = isDefined(params.forMain) ? params.forMain : true;
         const competitionIds = params.competitionId ? params.competitionId.split(",") : undefined;
         const opponentIds = params.opponentId ? params.opponentId.split(",") : undefined;
-        const onlyManager = params.onlyManager;
         const tendency = params.tendency;
         const seasonIds = params.seasonId ? params.seasonId.split(",") : undefined;
         const assistsWithModifier: ValueWithModifier | undefined = params.assists ? parseValueWithModifier(params.assists) : undefined;
@@ -64,6 +63,9 @@ export class GamePlayerMapper {
         const psoPenaltiesTakenWithModifier: ValueWithModifier | undefined = params.psoPenaltiesTaken ? parseValueWithModifier(params.psoPenaltiesTaken) : undefined;
         const psoPenaltiesScoredWithModifier: ValueWithModifier | undefined = params.psoPenaltiesScored ? parseValueWithModifier(params.psoPenaltiesScored) : undefined;
 
+        const managerPeriodIds = params.managerPeriodId ? params.managerPeriodId.split(",") : undefined;
+        const onlyManager = params.onlyManager || managerPeriodIds !== undefined;
+
         const effectiveCompetitionIds = await this.competitionService.getEffectiveCompetitionIds(competitionIds?.map(item => Number(item)));
 
         const result = await this.sql<GamePlayerDaoInterface[]>`
@@ -73,14 +75,16 @@ export class GamePlayerMapper {
                 game g
                 ${ !onlyManager ? this.sql` left join game_players gt on gt.game_id = g.id` : this.sql`` }
                 ${ onlyManager ? this.sql` left join game_managers gt on gt.game_id = g.id` : this.sql`` }
+                ${ managerPeriodIds ? this.sql` left join manager_periods mp on mp.person_id = gt.person_id and g.kickoff >= mp."start" and (mp."end" is null or g.kickoff <= mp."end")` : this.sql`` }
             where
                 gt.person_id = ${ personId }
                 and g.kickoff ${params.order === SortOrder.Ascending ? this.sql`>` : this.sql`<`} ${ params.lastSeen }
                 and gt.for_main = ${forMain}
-                ${effectiveCompetitionIds.length > 0 ? this.sql` and g.competition_id in ${ this.sql(effectiveCompetitionIds) }` : this.sql``}
-                ${opponentIds ? this.sql` and g.opponent_id in ${ this.sql(opponentIds) }` : this.sql``}
-                ${seasonIds ? this.sql` and g.season_id in ${ this.sql(seasonIds) }` : this.sql``}
+                ${ effectiveCompetitionIds.length > 0 ? this.sql` and g.competition_id in ${ this.sql(effectiveCompetitionIds) }` : this.sql``}
+                ${ opponentIds ? this.sql` and g.opponent_id in ${ this.sql(opponentIds) }` : this.sql``}
+                ${ seasonIds ? this.sql` and g.season_id in ${ this.sql(seasonIds) }` : this.sql``}
                 ${ tendency ? this.sql` and g.result_tendency = ${tendency}` : this.sql`` }
+                ${ managerPeriodIds ? this.sql` and mp.id in ${ this.sql(managerPeriodIds) }` : this.sql``}
                 ${ this.resolveValueWithModifier(minutesPlayedWithModifier, 'gt.minutes_played') }
                 ${ this.resolveValueWithModifier(assistsWithModifier, 'gt.assists') }
                 ${ this.resolveValueWithModifier(goalsScoredWithModifier, 'gt.goals_scored') }
@@ -93,10 +97,10 @@ export class GamePlayerMapper {
                 ${ this.resolveValueWithModifier(psoPenaltiesSavedWithModifier, 'gt.pso_penalties_saved') }
                 ${ this.resolveValueWithModifier(psoPenaltiesTakenWithModifier, 'gt.pso_penalties_taken') }
                 ${ this.resolveValueWithModifier(psoPenaltiesScoredWithModifier, 'gt.pso_penalties_scored') }
-                ${isDefined(params.yellowCard) ? this.sql` and gt.yellow_card = ${params.yellowCard}` : this.sql``}
-                ${isDefined(params.yellowRedCard) ? this.sql` and gt.yellow_red_card = ${params.yellowRedCard}` : this.sql``}
-                ${isDefined(params.redCard) ? this.sql` and gt.red_card = ${params.redCard}` : this.sql``}
-                ${isDefined(params.shirt) ? this.sql` and gt.shirt = ${params.shirt}` : this.sql``}
+                ${ isDefined(params.yellowCard) ? this.sql` and gt.yellow_card = ${params.yellowCard}` : this.sql`` }
+                ${ isDefined(params.yellowRedCard) ? this.sql` and gt.yellow_red_card = ${params.yellowRedCard}` : this.sql`` }
+                ${ isDefined(params.redCard) ? this.sql` and gt.red_card = ${params.redCard}` : this.sql`` }
+                ${ isDefined(params.shirt) ? this.sql` and gt.shirt = ${params.shirt}` : this.sql`` }
             order by
                 g.kickoff ${ this.determineSortOrder(params.order) }
             limit

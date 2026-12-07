@@ -36,6 +36,7 @@ export class GetPersonGamesPlayedRouteProvider implements RouteProvider<GetGames
                     competitionId: { type: 'string' },
                     opponentId: { type: 'string' },
                     seasonId: { type: 'string' },
+                    managerPeriodId: { type: 'string' },
                     minutesPlayed: { type: 'string' },
                     goalsScored: { type: 'string' },
                     assists: { type: 'string' },
